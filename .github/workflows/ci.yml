@@ -1,0 +1,170 @@
+# =============================================================================
+# .github/workflows/ci.yml
+# Continuous Integration for the atlas-neuro pipeline.
+#
+# Jobs:
+#   lint-r       – Check R source files with lintr
+#   lint-python  – Check Python source with flake8 and black
+#   test-r       – Run R unit tests with testthat
+#   test-python  – Run Python unit tests with pytest
+#   docker-build – Verify the Docker image builds successfully
+# =============================================================================
+
+name: CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+
+jobs:
+
+  # ── R linting ──────────────────────────────────────────────────────────────
+  lint-r:
+    name: Lint R source
+    runs-on: ubuntu-22.04
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up R
+        uses: r-lib/actions/setup-r@v2
+        with:
+          r-version: "4.3.3"
+
+      - name: Install lintr
+        run: Rscript -e "install.packages('lintr', repos='https://cloud.r-project.org')"
+
+      - name: Run lintr
+        run: |
+          Rscript -e "
+            files <- list.files(
+              c('source', 'validations'),
+              pattern = '\\\\.R$',
+              recursive = TRUE,
+              full.names = TRUE
+            )
+            files <- c(files, 'main.R')
+            lints <- lintr::lint_files(files)
+            if (length(lints) > 0) {
+              print(lints)
+              quit(status = 1)
+            }
+            cat('No lint issues found.\n')
+          "
+
+  # ── Python linting ─────────────────────────────────────────────────────────
+  lint-python:
+    name: Lint Python source
+    runs-on: ubuntu-22.04
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install linting tools
+        run: pip install flake8 black
+
+      - name: Run flake8
+        run: flake8 masks_structural_connectivity.py --max-line-length=100
+
+      - name: Check black formatting
+        run: black --check --line-length=100 masks_structural_connectivity.py
+
+  # ── R unit tests ───────────────────────────────────────────────────────────
+  test-r:
+    name: R unit tests
+    runs-on: ubuntu-22.04
+    needs: lint-r
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up R
+        uses: r-lib/actions/setup-r@v2
+        with:
+          r-version: "4.3.3"
+
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libcurl4-openssl-dev libssl-dev libxml2-dev \
+            libglu1-mesa-dev libgl1-mesa-dev libxt-dev
+
+      - name: Install R dependencies
+        run: |
+          Rscript -e "
+            install.packages(
+              c('jsonlite','reshape2','arules','igraph',
+                'testthat','BiocManager'),
+              repos = 'https://cloud.r-project.org',
+              dependencies = TRUE
+            )
+            BiocManager::install(c('oro.nifti','neurobase'), ask=FALSE, update=FALSE)
+          "
+
+      - name: Run tests
+        run: |
+          if [ -d "tests" ]; then
+            Rscript -e "testthat::test_dir('tests', reporter = 'progress')"
+          else
+            echo "No tests/ directory found — skipping R tests."
+          fi
+
+  # ── Python unit tests ──────────────────────────────────────────────────────
+  test-python:
+    name: Python unit tests
+    runs-on: ubuntu-22.04
+    needs: lint-python
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install numpy pytest
+
+      - name: Run tests
+        run: |
+          if [ -d "tests" ]; then
+            pytest tests/ -v
+          else
+            echo "No tests/ directory found — skipping Python tests."
+          fi
+
+  # ── Docker build ───────────────────────────────────────────────────────────
+  docker-build:
+    name: Docker build
+    runs-on: ubuntu-22.04
+    needs: [test-r, test-python]
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build Docker image
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          file: Dockerfile
+          push: false
+          tags: atlas-neuro:ci
+          cache-from: type=gha
+          cache-to: type=gha,mode=max

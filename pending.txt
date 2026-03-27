@@ -1,0 +1,6 @@
+change wt1 scales (main.R).
+extend to average rat and individual rat (main.R).
+create function for multiple rats slice plot (visualization.R).
+separate rendering in another script and main should save data in intermediate steps.
+implement Hubs detections with ROIs names (Python Networks).
+laverage the atlas_neuro toolbox to show the Hubs results.

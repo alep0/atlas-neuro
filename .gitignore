@@ -1,0 +1,64 @@
+# =============================================================================
+# .gitignore — atlas-neuro
+# =============================================================================
+
+# ── Data (never commit raw or processed data) ─────────────────────────────
+data/
+results/
+old_versions/
+
+# ── Logs (runtime artefacts) ──────────────────────────────────────────────
+logs/
+*.log
+
+# ── R artefacts ───────────────────────────────────────────────────────────
+.Rhistory
+.RData
+.Rproj.user/
+*.Rproj
+
+# ── Python artefacts ──────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+*.egg-info/
+dist/
+build/
+.eggs/
+*.egg
+
+# ── Virtual environments ──────────────────────────────────────────────────
+.venv/
+venv/
+env/
+
+# ── Conda environments ────────────────────────────────────────────────────
+.conda/
+
+# ── Docker build cache ────────────────────────────────────────────────────
+.dockerignore
+docker-compose.override.yml
+
+# ── OS artefacts ──────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+desktop.ini
+*~
+
+# ── Editor / IDE artefacts ────────────────────────────────────────────────
+.vscode/
+.idea/
+*.swp
+*.swo
+*.bak
+*.orig
+
+# ── Temporary files ───────────────────────────────────────────────────────
+tmp/
+temp/
+*.tmp
+
+# ── Test outputs ─────────────────────────────────────────────────────────
+tests/output/

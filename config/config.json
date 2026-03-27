@@ -1,0 +1,54 @@
+{
+  "project": {
+    "name": "atlas-neuro",
+    "version": "1.0.0",
+    "description": "Brain atlas alignment and structural connectivity analysis pipeline for rat neuroimaging data."
+  },
+
+  "paths": {
+    "atlas_list_file":       "data/atlas_cg_3d5_list.txt",
+    "atlas_names_file":      "data/atlas_cg_3d5_names.txt",
+    "atlas_nifti_dir":       "data/atlas_ratas_v2/",
+    "connectivity_base_dir": "data/structural_connectivity/",
+    "output_figures_dir":    "results/figures/"
+  },
+
+  "analysis": {
+    "n_rats": 18,
+    "n_regions": 158,
+    "filter_threshold": "0.0",
+    "hemisphere_label_shift": 79,
+
+    "excluded_regions": [
+      "Clear label",
+      "White matter",
+      "Ventricles",
+      "Nucleus of the stria medullaris",
+      "Peripeduncular nucleus"
+    ],
+
+    "rat_ids": [
+      "R01","R02","R03","R04","R05","R06","R07","R08","R09",
+      "R10","R12","R13","R14","R15","R16","R17","R18","R19"
+    ],
+
+    "variable_names": ["d", "fa", "tau", "v", "w"],
+    "mask_thresholds": [9, 12, 15, 18],
+    "mask_output_dir_name": "structural_connectivity_group_mask_fa_",
+    "model_name": "filter_kick_out",
+    "group_name": "t1",
+    "fiber_threshold": 0.0
+  },
+
+  "visualization": {
+    "n_color_breaks": 8,
+    "figure_width_cm": 30,
+    "figure_height_cm": 30,
+    "figure_dpi": 600
+  },
+
+  "logging": {
+    "log_file": "logs/run.log",
+    "level": "INFO"
+  }
+}

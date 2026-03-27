@@ -1,0 +1,42 @@
+name: atlas-neuro_env
+channels:
+  - conda-forge
+  - defaults
+
+dependencies:
+  # ── Python ────────────────────────────────────────────────────────────────
+  - python=3.11
+  - numpy>=1.26
+  - pip
+
+  # ── R base and CRAN packages ───────────────────────────────────────────────
+  - r-base=4.3.3
+  - r-jsonlite
+  - r-corrplot
+  - r-magrittr
+  - r-reshape2
+  - r-ggplot2
+  - r-gridextra
+  - r-dplyr
+  - r-recipes
+  - r-arules
+  - r-igraph
+  - r-rgl
+  - r-biocmanager
+
+  # ── System libraries required by rgl and neuroimaging packages ────────────
+  - mesa-libgl-cos7-x86_64    # headless OpenGL for rgl
+  - libglu
+  - xorg-libx11
+
+  # ── Optional developer tools ───────────────────────────────────────────────
+  - pip:
+      - radian           # nicer interactive R REPL
+
+# ── Post-install steps ────────────────────────────────────────────────────────
+# After creating the conda environment, install Bioconductor packages:
+#
+#   conda activate atlas-neuro
+#   Rscript -e "BiocManager::install(c('oro.nifti', 'neurobase'))"
+#
+# These packages are not available on conda-forge and must be installed via R.
